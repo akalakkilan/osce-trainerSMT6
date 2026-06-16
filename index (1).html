@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSCE Trainer · Semester 6</title>
+<style>
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f6f9fc; --line:#e2e8f0;
+  --ink:#1e293b; --muted:#64748b; --faint:#94a3b8;
+  --brand:#0ea5a4; --brand-d:#0f766e; --brand-l:#ccfbf1;
+  --blue:#3b82f6; --blue-l:#dbeafe; --amber:#f59e0b; --amber-l:#fef3c7;
+  --red:#ef4444; --red-l:#fee2e2; --green:#22c55e; --green-l:#dcfce7;
+  --purple:#8b5cf6; --shadow:0 4px 14px rgba(15,23,42,.06); --shadow-lg:0 12px 34px rgba(15,23,42,.12);
+  --radius:16px; --radius-sm:10px;
+}
+[data-theme="dark"]{
+  --bg:#0b1220; --surface:#131c2e; --surface-2:#0f1828; --line:#243049;
+  --ink:#e8eefb; --muted:#9fb0cb; --faint:#6b7c98;
+  --brand:#2dd4bf; --brand-d:#5eead4; --brand-l:#0f3d3a;
+  --blue:#60a5fa; --blue-l:#13294d; --amber:#fbbf24; --amber-l:#3a2e10;
+  --red:#f87171; --red-l:#3a1718; --green:#4ade80; --green-l:#10331f;
+  --shadow:0 4px 14px rgba(0,0,0,.4); --shadow-lg:0 14px 40px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--brand-d)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-inner{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.12rem}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--blue));display:grid;place-items:center;color:#fff;font-size:1.1rem;box-shadow:var(--shadow)}
+.logo small{display:block;font-size:.66rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.spacer{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:1.1rem;border:1px solid var(--line);background:var(--surface);transition:.18s}
+.icon-btn:hover{background:var(--surface-2);transform:translateY(-1px)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.82rem;font-weight:600}
+
+/* ---------- Mode switch ---------- */
+.modeswitch{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.modeswitch button{padding:8px 15px;border-radius:9px;font-weight:700;font-size:.83rem;color:var(--muted);transition:.18s}
+.modeswitch button.active{background:var(--brand);color:#fff;box-shadow:var(--shadow)}
+
+/* ---------- Hero / home ---------- */
+.hero{padding:42px 0 14px}
+.hero h1{font-size:2.15rem;font-weight:850;letter-spacing:-.03em;line-height:1.1}
+.hero p{color:var(--muted);margin-top:10px;max-width:620px;font-size:1.02rem}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:.76rem;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--brand-l);color:var(--brand-d);border:1px solid color-mix(in srgb,var(--brand) 22%,transparent)}
+
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding:26px 0 60px}
+.station-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;cursor:pointer;transition:.2s;overflow:hidden;box-shadow:var(--shadow)}
+.station-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.station-card .bar{position:absolute;inset:0 0 auto 0;height:5px;background:var(--accent)}
+.station-card .ic{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;background:color-mix(in srgb,var(--accent) 14%,transparent);margin-bottom:14px}
+.station-card h3{font-size:1.16rem;font-weight:800;letter-spacing:-.02em}
+.station-card .sub{color:var(--muted);font-size:.86rem;margin-top:5px}
+.station-card .meta{display:flex;gap:14px;margin-top:16px;font-size:.78rem;color:var(--faint);font-weight:600}
+.station-card .meta b{color:var(--ink)}
+.station-card .best{margin-top:12px;font-size:.76rem;font-weight:700}
+
+/* ---------- Station view ---------- */
+.station-view{display:none;padding-bottom:120px}
+.station-view.active{display:block}
+.crumbs{display:flex;align-items:center;gap:10px;padding:22px 0 4px;font-size:.85rem;color:var(--muted)}
+.crumbs button{font-weight:700;color:var(--brand-d)}
+.sv-head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:6px 0 18px}
+.sv-head .ic{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;font-size:1.9rem;background:color-mix(in srgb,var(--accent) 15%,transparent);flex-shrink:0}
+.sv-head h2{font-size:1.7rem;font-weight:850;letter-spacing:-.03em}
+.sv-head p{color:var(--muted);font-size:.9rem;margin-top:3px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:sticky;top:74px;z-index:30}
+.search{flex:1;min-width:160px;display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.search input{border:none;background:none;outline:none;flex:1;color:var(--ink);font-size:.9rem}
+.tbtn{padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-weight:700;font-size:.82rem;transition:.16s;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{background:var(--brand-l);border-color:var(--brand)}
+.tbtn.danger:hover{background:var(--red-l);border-color:var(--red);color:var(--red)}
+
+/* ---------- Section ---------- */
+.section{margin-top:22px}
+.section-h{display:flex;align-items:center;gap:10px;margin:0 2px 12px;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.section-h .ln{flex:1;height:1px;background:var(--line)}
+.section-h .cnt{font-size:.72rem;color:var(--faint);background:var(--surface);border:1px solid var(--line);padding:2px 8px;border-radius:999px;letter-spacing:0}
+
+/* ---------- Item ---------- */
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden;transition:.18s}
+.item.done{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.item-row{display:flex;gap:13px;padding:15px 16px;align-items:flex-start}
+.num{flex-shrink:0;width:30px;height:30px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.82rem;color:var(--muted)}
+.item.done .num{background:var(--green);border-color:var(--green);color:#fff}
+.item-main{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:.97rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:.64rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--blue-l);color:var(--blue)}
+.tag.crit{background:var(--red-l);color:var(--red)}
+.tag.say{background:var(--purple);color:#fff;opacity:.92}
+.detail{margin-top:10px;font-size:.9rem;color:var(--muted)}
+.detail.hidden{display:none}
+.say-box{background:var(--surface-2);border-left:3px solid var(--purple);border-radius:8px;padding:9px 12px;margin:8px 0;font-style:italic}
+.say-box::before{content:'🗣️ ';font-style:normal}
+.detail ul{margin:6px 0 6px 18px}
+.detail li{margin:3px 0}
+.normal{margin-top:8px;background:var(--green-l);border-radius:8px;padding:8px 11px;font-size:.86rem;color:var(--ink)}
+.normal b{color:var(--brand-d)}
+.interp{margin-top:8px;background:var(--blue-l);border-radius:8px;padding:8px 11px;font-size:.86rem;color:var(--ink)}
+.interp b{color:var(--blue)}
+.abn{margin-top:6px;background:var(--amber-l);border-radius:8px;padding:8px 11px;font-size:.86rem}
+
+/* scoring */
+.score-row{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sbtn{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);font-weight:800;font-size:.82rem;color:var(--muted);background:var(--surface);transition:.14s}
+.sbtn:hover{border-color:var(--brand)}
+.sbtn.sel{color:#fff;border-color:transparent}
+.sbtn.sel[data-v="0"]{background:var(--red)}
+.sbtn.sel[data-v="1"]{background:var(--amber)}
+.sbtn.sel[data-v="2"]{background:#84cc16}
+.sbtn.sel[data-v="3"]{background:var(--green)}
+.chk{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-size:1rem;color:transparent;transition:.14s;flex-shrink:0}
+.chk.on{background:var(--green);border-color:var(--green);color:#fff}
+.item-foot{padding:0 16px 14px 59px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.notebtn{font-size:.76rem;font-weight:700;color:var(--faint)}
+.notebtn:hover{color:var(--brand-d)}
+.note-area{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);padding:8px 10px;font-family:inherit;font-size:.85rem;color:var(--ink);resize:vertical;min-height:46px;display:none}
+.note-area.open{display:block}
+.peek{font-size:.76rem;font-weight:700;color:var(--purple)}
+
+/* references */
+.refs{margin-top:30px}
+.ref-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.ref-card summary{padding:15px 18px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none}
+.ref-card summary::-webkit-details-marker{display:none}
+.ref-card summary::after{content:'▸';margin-left:auto;color:var(--faint);transition:.2s}
+.ref-card[open] summary::after{transform:rotate(90deg)}
+.ref-body{padding:0 18px 18px;font-size:.9rem;color:var(--muted)}
+.dd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.dd{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:13px}
+.dd h4{font-size:.92rem;color:var(--ink);margin-bottom:6px}
+.dd ul{margin-left:16px;font-size:.84rem}
+
+/* ---------- Sticky scoreboard ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(15,23,42,.1);transform:translateY(120%);transition:transform .3s}
+.dock.show{transform:translateY(0)}
+.dock-inner{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+.timer{display:flex;align-items:center;gap:10px}
+.time-display{font-variant-numeric:tabular-nums;font-weight:850;font-size:1.5rem;letter-spacing:-.02em;min-width:96px}
+.time-display.warn{color:var(--amber)}
+.time-display.crit{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.tctrl{width:38px;height:38px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1rem;box-shadow:var(--shadow)}
+.tctrl.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.progress-wrap{flex:1;min-width:180px}
+.progress-top{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+.track{height:9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--blue));border-radius:999px;transition:width .3s}
+.scorebox{text-align:right}
+.scorebox .big{font-size:1.4rem;font-weight:850;line-height:1}
+.scorebox .lbl{font-size:.72rem;color:var(--faint);font-weight:600}
+.verdict{font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;margin-top:3px;display:inline-block}
+.verdict.pass{background:var(--green-l);color:var(--brand-d)}
+.verdict.fail{background:var(--red-l);color:var(--red)}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(2,6,23,.55);backdrop-filter:blur(3px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:26px;box-shadow:var(--shadow-lg);max-height:86vh;overflow:auto}
+.modal h3{font-size:1.3rem;font-weight:850;margin-bottom:4px}
+.modal .sum-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.modal .sum-row:last-of-type{border:none}
+.field{margin:14px 0}
+.field label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:1rem}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;padding:11px;border-radius:11px;font-weight:800;font-size:.9rem;text-align:center}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:var(--shadow)}
+.btn.ghost{background:var(--surface-2);border:1px solid var(--line)}
+
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:11px;font-size:.85rem;font-weight:700;opacity:0;transition:.25s;z-index:120;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.empty{text-align:center;color:var(--faint);padding:40px;font-size:.9rem}
+/* ---------- Mobile (rombakan) ---------- */
+@media(max-width:680px){
+  html{-webkit-text-size-adjust:100%}
+  .wrap{padding:0 14px}
+  /* top bar */
+  .topbar-inner{height:56px;gap:8px}
+  .logo{font-size:1rem}
+  .logo .mark{width:30px;height:30px;font-size:1rem}
+  .logo small{font-size:.6rem}
+  .modeswitch button{padding:8px 13px;font-size:.86rem}
+  .icon-btn{width:38px;height:38px}
+  /* hero */
+  .hero{padding:26px 0 8px}
+  .hero h1{font-size:1.55rem}
+  .hero p{font-size:1rem;margin-top:8px}
+  .chip{font-size:.82rem;padding:6px 11px}
+  /* station cards -> 1 kolom, teks lebih besar */
+  .stations{grid-template-columns:1fr;gap:14px;padding:20px 0 48px}
+  .station-card{padding:18px}
+  .station-card .ic{width:48px;height:48px;font-size:1.5rem;margin-bottom:12px}
+  .station-card h3{font-size:1.2rem}
+  .station-card .sub{font-size:.96rem}
+  .station-card .meta{font-size:.88rem;gap:14px}
+  .station-card .best{font-size:.86rem}
+  /* header stasiun */
+  .crumbs{padding:16px 0 2px;font-size:.92rem}
+  .sv-head{gap:12px;padding:4px 0 14px}
+  .sv-head .ic{width:50px;height:50px;font-size:1.6rem}
+  .sv-head h2{font-size:1.38rem}
+  .sv-head p{font-size:.96rem}
+  /* toolbar: search 1 baris penuh + tombol 2 kolom */
+  .toolbar{top:62px;padding:10px;gap:8px}
+  .search{flex:1 1 100%;min-width:0;padding:12px 13px}
+  .search input{font-size:1rem}
+  .toolbar .tbtn{flex:1 1 calc(50% - 4px);justify-content:center;padding:12px 10px;font-size:.9rem}
+  /* section */
+  .section-h{font-size:.9rem}
+  .section-h .cnt{font-size:.78rem}
+  /* item: teks & target sentuh lebih besar */
+  .item-row{padding:14px;gap:11px;flex-wrap:wrap}
+  .num{width:28px;height:28px;font-size:.85rem}
+  .item-title{font-size:1.06rem;line-height:1.4}
+  .tag{font-size:.7rem;padding:3px 8px}
+  .detail{font-size:1rem;margin-top:10px}
+  .detail ul{margin-left:18px}
+  .detail li{margin:5px 0}
+  .say-box{font-size:1rem;padding:11px 13px}
+  .normal,.interp,.abn{font-size:.98rem;padding:10px 12px;margin-top:8px}
+  /* checkbox & skor -> baris penuh, tombol besar */
+  .chk{width:40px;height:40px;font-size:1.2rem}
+  .score-row{order:3;width:100%;padding-left:39px;gap:8px;margin-top:6px}
+  .score-row .sbtn{flex:1;width:auto;height:44px;font-size:1.05rem;border-radius:11px}
+  .item-foot{padding:0 14px 14px 53px}
+  .notebtn,.peek{font-size:.86rem}
+  /* referensi */
+  .ref-card summary{padding:14px 16px;font-size:1.02rem}
+  .ref-body{padding:0 16px 16px;font-size:.98rem}
+  .dd-grid{grid-template-columns:1fr;gap:10px}
+  .dd h4{font-size:1.02rem}
+  .dd ul{font-size:.95rem}
+  /* dock: progress di atas, kontrol di bawah */
+  .station-view{padding-bottom:184px}
+  .dock-inner{padding:10px 0;gap:10px}
+  .progress-wrap{order:1;flex:1 1 100%;min-width:0}
+  .progress-top{font-size:.85rem}
+  .timer{order:2}
+  .time-display{font-size:1.5rem;min-width:80px}
+  .tctrl{width:42px;height:42px;font-size:1.12rem}
+  .scorebox{order:3;flex:1;text-align:right}
+  .scorebox .big{font-size:1.4rem}
+  .scorebox .lbl{font-size:.8rem}
+  #finishBtn{order:4;flex:0 0 auto;padding:12px 16px;font-size:.95rem}
+  /* modal & toast */
+  .modal{padding:20px;border-radius:16px}
+  .modal h3{font-size:1.2rem}
+  .modal .sum-row{font-size:.96rem}
+  .toast{bottom:200px;font-size:.92rem}
+}
+@media(max-width:400px){
+  .hero h1{font-size:1.42rem}
+  .modeswitch button{padding:7px 10px;font-size:.8rem}
+  .logo small{display:none}
+  .time-display{font-size:1.35rem;min-width:72px}
+  .scorebox .big{font-size:1.25rem}
+  #finishBtn{padding:12px 13px}
+}
+@media print{.topbar,.toolbar,.dock,.toast,.modal-bg,.icon-btn,.notebtn,.peek{display:none!important}.item{break-inside:avoid}}
+</style>
+</head>
+<body>
+<!-- TOP BAR -->
+<div class="topbar"><div class="wrap topbar-inner">
+  <div class="logo"><span class="mark">⚕️</span><span>OSCE Trainer<small>Semester 6 · FK</small></span></div>
+  <div class="spacer"></div>
+  <div class="modeswitch" id="modeSwitch">
+    <button data-mode="study" class="active">📖 Belajar</button>
+    <button data-mode="exam">🎯 Latihan</button>
+  </div>
+  <button class="icon-btn" id="themeBtn" title="Ganti tema">🌙</button>
+</div></div>
+
+<!-- HOME -->
+<div id="home" class="wrap">
+  <section class="hero">
+    <h1>Latihan OSCE jadi lebih terstruktur 🩺</h1>
+    <p>Empat stasiun keterampilan klinik lengkap dengan skrip ucapan, temuan normal, diagnosis banding, timer, dan penilaian 0–3 ala penguji. Pilih stasiun untuk mulai.</p>
+    <div class="chips">
+      <span class="chip">📖 Mode Belajar</span>
+      <span class="chip">🎯 Mode Latihan + Timer</span>
+      <span class="chip">📊 Skor & Persentase</span>
+      <span class="chip">💾 Progres tersimpan otomatis</span>
+      <span class="chip">🖨️ Cetak hasil</span>
+    </div>
+  </section>
+  <div class="stations" id="stationGrid"></div>
+</div>
+
+<!-- STATION VIEW -->
+<div id="stationView" class="wrap station-view">
+  <div class="crumbs"><button id="backBtn">← Semua stasiun</button><span>/</span><span id="crumbTitle"></span></div>
+  <div class="sv-head">
+    <div class="ic" id="svIcon"></div>
+    <div style="flex:1"><h2 id="svTitle"></h2><p id="svSub"></p></div>
+  </div>
+  <div class="toolbar">
+    <div class="search">🔍<input id="searchInput" placeholder="Cari langkah..."></div>
+    <button class="tbtn" id="expandBtn">↕️ Buka semua detail</button>
+    <button class="tbtn" id="checkAllBtn">✅ Tandai semua</button>
+    <button class="tbtn danger" id="resetBtn">♻️ Reset</button>
+    <button class="tbtn" id="printBtn">🖨️ Cetak</button>
+  </div>
+  <div id="sections"></div>
+  <div class="refs" id="refs"></div>
+</div>
+
+<!-- DOCK -->
+<div class="dock" id="dock"><div class="wrap dock-inner">
+  <div class="timer">
+    <button class="tctrl" id="timerToggle" title="Mulai / jeda">▶</button>
+    <button class="tctrl ghost" id="timerReset" title="Reset timer">↺</button>
+    <span class="time-display" id="timeDisplay">07:00</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-top"><span id="progLabel">0 / 0 langkah</span><span id="progPct">0%</span></div>
+    <div class="track"><div class="fill" id="progFill"></div></div>
+  </div>
+  <div class="scorebox">
+    <div class="big" id="scoreVal">0 / 0</div>
+    <div class="lbl">skor · <span id="scorePct">0%</span></div>
+    <div><span class="verdict" id="verdict" style="display:none"></span></div>
+  </div>
+  <button class="tbtn" id="finishBtn">🏁 Selesai</button>
+</div></div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="timerModalBg"><div class="modal">
+  <h3>⏱️ Atur Timer</h3>
+  <p style="color:var(--muted);font-size:.88rem">Durasi hitung mundur untuk stasiun ini.</p>
+  <div class="field"><label>Menit</label><input type="number" id="durMin" min="1" max="60" value="7"></div>
+  <div class="modal-actions"><button class="btn ghost" id="timerCancel">Batal</button><button class="btn primary" id="timerSave">Simpan & mulai</button></div>
+</div></div>
+
+<div class="modal-bg" id="resultModalBg"><div class="modal" id="resultModal"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.STATIONS = [
+{
+  id:"abdomen", title:"Pemeriksaan Fisik Abdomen", icon:"🩺", accent:"#8b5cf6", dur:600,
+  sub:"Inspeksi · Auskultasi · Perkusi · Palpasi + interpretasi & diagnosis banding",
+  sections:[
+    { name:"Pembukaan & Anamnesis", items:[
+      {t:"Sambung rasa", d:"Mengucapkan salam, basmalah, memperkenalkan diri, menanyakan identitas.", say:"Assalamu'alaikum wr.wb, bismillahirrahmanirrahim. Perkenalkan saya dr. …, dokter yang bertugas. Sebelumnya saya akan menanyakan beberapa identitas Bapak, bersedia? (nama, usia, alamat, pekerjaan, agama)"},
+      {t:"Keluhan pasien (anamnesis singkat)", d:"Gali keluhan: <b>Lokasi</b> (di bagian mana), <b>Onset</b> (sejak kapan), <b>Kualitas</b> (nyeri seperti apa), <b>Keluhan lain</b> (demam? BAB? mual/muntah?), <b>Riwayat</b> (alergi? keluarga?)."},
+      {t:"Tujuan & informed consent", say:"Sesuai keluhan, saya akan melakukan pemeriksaan fisik abdomen meliputi inspeksi, auskultasi, perkusi, dan palpasi untuk melihat adakah kelainan di perut Bapak. Mungkin sedikit kurang nyaman namun aman. Bersedia?"},
+      {t:"Persiapan pemeriksaan", d:"Pasien menuju bed, membuka baju, berbaring terlentang, lutut ditekuk, rileks. Pemeriksa berdiri di <b>sebelah kanan</b> pasien. Siapkan stetoskop.", say:"Saya akan mencuci tangan dengan 6 langkah WHO. Bila terasa sakit selama pemeriksaan mohon beri tahu saya."},
+    ]},
+    { name:"Inspeksi", items:[
+      {t:"Inspeksi permukaan kulit", d:"Nilai: sikatriks, striae (Cushing), vena melebar (sirosis hepatis), darm steifung / darm contour.", n:"Tidak didapatkan vena melebar, sikatriks, maupun striae."},
+      {t:"Inspeksi permukaan & kontur abdomen", d:"Nilai bentuk: flat / distended / scaphoid.", n:"Flat / datar."},
+      {t:"Inspeksi umbilikus", d:"Nilai tanda inflamasi dan hernia."},
+      {t:"Simetrisitas dinding abdomen", d:"Bandingkan sisi kanan dan kiri."},
+      {t:"Pembesaran organ", d:"Minta pasien bernapas; amati apakah ada hepar/lien yang menonjol di bawah arcus costae."},
+      {t:"Peristaltik & pulsasi", d:"Sejajarkan mata dengan dinding abdomen (membungkuk). Nilai gerakan peristaltik dan pulsasi aorta.", n:"Peristaltik tidak terlihat; pulsasi sulit dilihat (terlihat bila pasien kurus)."},
+      {t:"Lapor interpretasi inspeksi", say:"Kulit, umbilikus, permukaan, kontur, dinding abdomen normal; tidak ada pembesaran organ; tidak ada massa abnormal; peristaltik dan pulsasi aorta normal."},
+    ]},
+    { name:"Auskultasi", items:[
+      {t:"Auskultasi bising usus", d:"Gunakan stetoskop (masukkan dari bawah). Dengarkan 4 kuadran, sebutkan telah mendengar ±1 menit (15 detik/kuadran).", i:"Frekuensi normal 5–34x/menit. Meningkat → diare / awal obstruksi usus; menurun sampai hilang → ileus paralitik & peritonitis.", n:"Terdengar bising usus yang tidak meningkat / tidak melemah.", ab:"Meningkat → diare. Menurun → peritonitis & ileus."},
+      {t:"Lapor interpretasi auskultasi", say:"Bising usus dalam batas normal."},
+    ]},
+    { name:"Perkusi", items:[
+      {t:"Perkusi 4 kuadran", d:"Kanan atas: timpani (hepar & usus) · Kanan bawah: timpani (usus) · Kiri atas: timpani (lambung & usus) · Kiri bawah: timpani (usus).", n:"Terdengar timpani di 4 kuadran."},
+      {t:"Batas atas & bawah hepar", d:"Di garis midklavikula dextra. Perkusi dari bawah payudara ke bawah: sonor → redup (batas atas), lalu redup → timpani (batas bawah).", i:"Liver span normal 6–12 cm di garis midklavikula kanan; >12 cm (atau tepi teraba >2 cm di bawah arcus costa) → hepatomegali."},
+      {t:"Pekak beralih / shifting dullness", d:"Perkusi dari umbilikus ke lateral kiri (timpani=gas, pekak=cairan). Bila pekak: miringkan pasien ke kanan → tunggu → perkusi lateral ke medial.", i:"Bila batas timpani–redup berpindah saat pasien dimiringkan → shifting dullness (+) = ascites.", n:"Tidak ada perubahan suara.", ab:"Ascites: timpani → redup."},
+      {t:"Nyeri ketok costovertebra", d:"Pasien duduk. Tangan kiri sebagai alas di sudut costovertebra, tangan kanan mengepal mengetuk. Tanyakan nyeri/tidak.", i:"Nyeri ketok costovertebra (+) → curiga pielonefritis / batu ginjal / ISK.", n:"Tidak terasa nyeri."},
+      {t:"Lapor interpretasi perkusi", say:"Perkusi 4 kuadran timpani; batas hepar normal; tidak ada shifting dullness (tidak ada ascites); nyeri ketok CVA negatif."},
+    ]},
+    { name:"Palpasi", items:[
+      {t:"Menghangatkan tangan", d:"Hangatkan tangan sebelum palpasi. Ingatkan pasien melapor bila nyeri."},
+      {t:"McBurney sign", d:"Tarik garis SIAS–umbilikus, titik di 1/3 lateral. Tekan ujung jari (nyeri tekan?) lalu lepas (nyeri lepas?).", i:"Nyeri tekan & nyeri lepas (Blumberg) di titik McBurney (+) → khas apendisitis akut.", n:"Tidak ada nyeri tekan & nyeri lepas.", ab:"Nyeri pada apendisitis."},
+      {t:"Palpasi superfisial 4 regio", d:"Tekan ringan di 4 regio menyeluruh.", n:"Tidak nyeri, tidak ada benjolan."},
+      {t:"Palpasi hepar", d:"Tangan kiri di bawah arcus costae kanan; tangan kanan di kanan atas perut. Minta pasien tarik napas sambil menekan.", n:"Hepar tidak teraba membesar (halus & kenyal bila teraba), tidak hepatomegali."},
+      {t:"Palpasi lien", d:"Tangan kiri di bawah arcus costae kiri; tangan kanan di kiri atas perut. Minta pasien tarik napas sambil menekan.", n:"Lien tidak teraba, tidak splenomegali."},
+      {t:"Palpasi ginjal (ballotement)", d:"Tangan kiri di flank kanan/kiri, tangan kanan sejajar m. rectus abdominis.", n:"Tidak ada ballotement, nyeri tekan, atau pembesaran."},
+      {t:"Palpasi kandung kemih", d:"Tekan di bawah os pubis.", n:"Tidak ada nyeri tekan."},
+      {t:"Lapor interpretasi palpasi", say:"Tidak ada nyeri tekan/lepas, tidak ada massa, tidak ada pembesaran hepar maupun lien."},
+    ]},
+    { name:"Penutup", items:[
+      {t:"Sampaikan interpretasi keseluruhan", say:"Alhamdulillah pemeriksaan selesai. Secara keseluruhan tidak ada kelainan bermakna pada abdomen. Untuk menegakkan diagnosis akan ada pemeriksaan lanjutan."},
+      {t:"Persilakan pasien & cuci tangan", say:"Bapak bisa memakai baju kembali dan kembali ke tempat. Saya mencuci tangan 6 langkah WHO."},
+      {t:"Hamdalah & penutup", say:"Alhamdulillahirabbil'alamin, pemeriksaan selesai. Ada yang ingin ditanyakan? Terima kasih, wassalamu'alaikum wr.wb."},
+    ]},
+  ],
+  refs:[
+    { title:"🎯 Skenario OSCE: Nyeri perut kanan bawah (♂ 26 th)", type:"dd", items:[
+      {h:"Apendisitis akut (paling khas)", l:["Nyeri mula periumbilikal → pindah ke kanan bawah","McBurney (+), nyeri lepas/Blumberg (+)","Rovsing (+): tekan kiri bawah → nyeri kanan bawah","Psoas (+) & Obturator (+)","Sering disertai demam"]},
+      {h:"Gastroenteritis / diare", l:["BAB > 3x/hari","Peristaltik meningkat (auskultasi)"]},
+      {h:"ISK / pielonefritis / batu ginjal", l:["Nyeri ketok CVA (+)"]},
+      {h:"Peritonitis", l:["Nyeri & defans seluruh lapang abdomen","Bising usus menurun/hilang"]},
+    ]},
+    { title:"🔬 Tanda khusus & artinya (khas)", type:"dd", items:[
+      {h:"Rovsing sign", l:["Tekan kuadran kiri bawah → nyeri di kanan bawah","→ Apendisitis"]},
+      {h:"Psoas sign", l:["Angkat/ekstensi paha kanan melawan tahanan → nyeri","→ Iritasi m. psoas oleh apendiks meradang"]},
+      {h:"Obturator sign", l:["Fleksi paha + rotasi internal → nyeri hipogastrik kanan","→ Iritasi m. obturator"]},
+      {h:"Murphy sign", l:["Tekan bawah arcus costa kanan saat inspirasi → napas berhenti karena nyeri","→ Kolesistitis akut"]},
+      {h:"Shifting dullness & undulasi", l:["(+) → Ascites"]},
+    ]},
+    { title:"🧠 Diagnosis Banding Abdomen", type:"dd", items:[
+      {h:"Kolesistitis / Kolelitiasis / GERD / Gastritis", l:["Nyeri epigastrik","McBurney (−)"]},
+      {h:"Ileus", l:["Peristaltik menurun (auskultasi)"]},
+      {h:"Apendisitis", l:["McBurney (+)","Sering disertai demam"]},
+      {h:"Demam tifoid", l:["Demam berkepanjangan"]},
+      {h:"Diare / Gastroenteritis", l:["BAB > 3x/hari","Peristaltik meningkat"]},
+      {h:"Kecacingan", l:["Diare, BB turun, anemia"]},
+      {h:"Disentri", l:["Diare lendir + darah"]},
+      {h:"Kolera", l:["Diare seperti cucian beras"]},
+      {h:"Ascites", l:["Timpani → redup saat palpasi/perkusi"]},
+    ]},
+  ],
+},
+{
+  id:"mata", title:"Pemeriksaan Mata (Visus & Segmen Anterior)", icon:"👁️", accent:"#3b82f6", dur:600,
+  sub:"Visus + koreksi pinhole · pemeriksaan segmen anterior + diagnosis banding mata merah",
+  sections:[
+    { name:"Pembukaan & Anamnesis", items:[
+      {t:"Salam, basmalah, sambung rasa", say:"Assalamu'alaikum wr.wb, bismillahirrahmanirrahim. Selamat pagi Bu, saya dr. … yang berjaga di klinik pagi ini."},
+      {t:"Anamnesis terarah", d:"<b>Identitas</b> · <b>RPS</b>: ada keluhan apa? · <b>RPD</b>: pernah mengalami serupa? · <b>RPSos</b>: lingkungan ada yang serupa? bersih? · <b>RPK</b>: keluarga ada yang serupa / penyakit genetik?"},
+      {t:"Jelaskan prosedur & informed consent", say:"Sesuai keluhan, saya akan memeriksa mata Ibu yang terdiri dari pemeriksaan visus dan segmen anterior untuk mengetahui tajam penglihatan dan adakah kelainan. Ada tindakan yang sedikit kurang nyaman namun aman. Bersedia?"},
+      {t:"Menyiapkan alat & atur posisi", d:"Alat: <b>Snellen chart, pinhole, penlight</b>. Pasien duduk <b>6 meter</b> dari Snellen."},
+      {t:"Cuci tangan WHO", say:"Saya mencuci tangan dahulu dengan 6 langkah WHO."},
+    ]},
+    { name:"Pemeriksaan Visus", items:[
+      {t:"Visus penglihatan biasa", d:"Posisi 6 m. Pasien menutup sebelah mata <b>tanpa ditekan</b> (mata kanan dahulu). Minta baca huruf yang ditunjuk, <b>jangan menyipit/memicingkan</b>. Baca sampai baris terakhir yang terbaca.", i:"Baris bertanda 6 → visus 6/6 (normal/100%). Contoh 6/30 = pasien hanya melihat pada 6 m yang oleh orang normal terbaca pada 30 m."},
+      {t:"Koreksi pinhole", d:"Bila visus tidak 6/6: posisi sama, letakkan pinhole pada mata terbuka, lanjut baca dari huruf terakhir yang tak terbaca.", say:"Visus sebelum pinhole 6/…; setelah pinhole membaik menjadi …/6 (lakukan pada kedua mata, lapor di akhir).", i:"Membaik dengan pinhole → kelainan refraksi (belum dikoreksi penuh). Tetap/memburuk → kelainan media (kornea/lensa/badan kaca), makula, atau saraf optik."},
+      {t:"Uji hitung jari", d:"Bila tak bisa baca huruf pertama Snellen. Beri jari dari 1 m ke 6 m. Terbaca di 1 m = 1/60; di 3 m = 3/60.", i:"Ditulis jarak pasien/jarak normal, mis. 1/60 atau 3/60 (visus sangat menurun)."},
+      {t:"Uji lambaian tangan", d:"Bila tak bisa hitung jari dari 1 m. Lambaikan tangan dari 1 m ke 6 m. Terbaca di 1 m = 1/300; di 3 m = 3/300.", i:"Lebih buruk dari hitung jari; hasil 1/300 atau 3/300."},
+      {t:"Uji arah sinar (proyeksi)", d:"Bila tak bisa lihat lambaian = 1/tak terhingga. Bisa bedakan arah sinar = light projection baik; tidak bisa = LP buruk; tidak mengenal sinar = buta total.", i:"Bisa bedakan arah sinar → LP (light projection) baik; tidak bisa → LP buruk; tak mengenal sinar → 0 / buta total."},
+    ]},
+    { name:"Pemeriksaan Segmen Anterior", items:[
+      {t:"Palpebra (alis, rima, margo)", n:"Alis simetris, rambut normal; kelopak warna sama kulit, tidak edema/hiperemi/spasme; rima simetris normal."},
+      {t:"Bulu mata", n:"Pertumbuhan normal, tidak menusuk ke dalam, arah tidak searah bola mata."},
+      {t:"Konjungtiva", d:"<b>Superior</b>: pasien melirik ke bawah, palpebra dibalik ke atas. <b>Inferior</b>: melirik ke atas, palpebra ditarik ke bawah. <b>Bulbi</b>: hadap lurus.", n:"Tidak hiperemis, tidak ada sekret, tidak ada injeksi; sklera putih; tidak ada edema."},
+      {t:"Kornea", i:"Diameter normal 12 mm (>12 makrokornea, <12 mikrokornea). Uji fluoresein (+) bila ada erosi/ulkus.", n:"Jernih, permukaan halus, tidak ada sikatriks, tidak ada sekret."},
+      {t:"COA (kamera okuli anterior)", n:"Normal, tidak terlalu dangkal/dalam."},
+      {t:"Iris", n:"Bulat sempurna, warna sesuai, tidak ada sinekia anterior/posterior."},
+      {t:"Pupil (refleks direct & indirect)", d:"Direct: lampu langsung ke mata yang diperiksa. Indirect: lampu ke mata sebelahnya.", i:"Normal bulat & isokor (sama besar), refleks direk & indirek (+). Anisokor / refleks (−) → curiga kelainan saraf, uveitis, atau glaukoma akut.", n:"Bulat, isokor, refleks pupil (+)."},
+      {t:"Lensa", d:"Dengan oftalmoskop pada jarak 33 cm, kedua mata.", n:"Jernih, tidak keruh, pantulan kuning kemerahan (fundus reflex) (+)."},
+    ]},
+    { name:"Penutup", items:[
+      {t:"Cuci tangan", say:"Pemeriksaan selesai, saya mencuci tangan dahulu dan Ibu bisa kembali ke meja pemeriksa."},
+      {t:"Sampaikan hasil & diagnosis banding", say:"Visus sebelum pinhole 6/… dan membaik dengan pinhole → menandakan kelainan refraksi. Segmen anterior tanpa kelainan berarti. Maka diagnosis banding adalah … (disertai edukasi)."},
+      {t:"Penutup", say:"Alhamdulillahirabbil'alamin, pemeriksaan selesai. Ada pertanyaan, Bu? Terima kasih, wassalamu'alaikum wr.wb."},
+    ]},
+  ],
+  refs:[
+    { title:"🎯 Skenario 1: Mata merah (♂ 25 th)", type:"dd", items:[
+      {h:"Konjungtivitis", l:["Merah, VISUS NORMAL","Sekret (+), gatal","Vernal: papil cobblestone","Tidak nyeri"]},
+      {h:"Perdarahan subkonjungtiva", l:["Merah blok, visus normal","Riwayat trauma/batuk","Tidak nyeri, tanpa sekret"]},
+      {h:"Episkleritis / skleritis", l:["Merah, nyeri","Visus normal"]},
+      {h:"Pterigium", l:["Jaringan segitiga konjungtiva → kornea"]},
+      {h:"Keratitis / ulkus kornea", l:["Merah + VISUS TURUN","Injeksi siliar","Fluoresein (+)"]},
+      {h:"Glaukoma akut", l:["Merah + nyeri hebat + visus turun","Pupil mid-dilatasi, kornea edema","TIO tinggi"]},
+      {h:"Uveitis anterior / iritis", l:["Merah, nyeri, fotofobia","Injeksi siliar, pupil miosis","Sinekia posterior"]},
+    ]},
+    { title:"🎯 Skenario 2: Mata kabur (visus turun, mata tenang)", type:"dd", items:[
+      {h:"Kelainan refraksi (miopia/hipermetropia/astigmat)", l:["Visus turun, mata tenang","MEMBAIK dengan pinhole / lensa koreksi"]},
+      {h:"Katarak", l:["Visus turun perlahan","Lensa keruh, refleks fundus menurun","Leukokoria"]},
+      {h:"Glaukoma kronik", l:["Lapang pandang menyempit","TIO tinggi"]},
+      {h:"Kelainan retina / makula", l:["Pinhole TIDAK memperbaiki","Fundus abnormal"]},
+    ]},
+    { title:"🎯 Skenario 3: Nyeri mata + terasa mengganjal", type:"dd", items:[
+      {h:"Corpus alienum (benda asing)", l:["Sensasi mengganjal, riwayat kemasukan","Fluoresein bisa (+)"]},
+      {h:"Erosi / ulkus kornea", l:["Nyeri, fotofobia, berair","Fluoresein (+)"]},
+      {h:"Keratitis (herpetika)", l:["Nyeri, visus turun","Sensibilitas kornea menurun"]},
+      {h:"Trikiasis / entropion", l:["Bulu mata menggesek kornea → mengganjal"]},
+      {h:"Hordeolum", l:["Benjolan merah nyeri di palpebra"]},
+    ]},
+    { title:"👁️ Ringkasan DD Mata Merah", type:"dd", items:[
+      {h:"Konjungtivitis vernal", l:["Mata merah, visus normal","Gatal, papil di konjungtiva","Sekret, injeksi konjungtiva","Tidak nyeri"]},
+      {h:"Blefaritis", l:["Mata merah, visus normal","Kotoran/krusta di bulu mata"]},
+      {h:"Episkleritis", l:["Mata merah, visus normal","Nyeri"]},
+      {h:"Hordeolum", l:["Mata merah, visus normal","Benjolan merah di palpebra","Nyeri, hangat"]},
+      {h:"Perdarahan subkonjungtiva", l:["Mata merah, visus normal","Akibat trauma"]},
+      {h:"Keratitis", l:["Mata merah, visus turun","Tidak ada sekret"]},
+      {h:"Gangguan refraksi", l:["Mata tidak merah, visus turun","Membaik dengan pinhole"]},
+    ]},
+  ],
+},
+{
+  id:"bls", title:"Basic Life Support (BLS)", icon:"❤️", accent:"#ef4444", dur:420,
+  sub:"Bantuan hidup dasar dewasa · algoritma D-R-C-A-B + recovery position",
+  sections:[
+    { name:"Pengamanan & Penilaian Awal", items:[
+      {t:"Pastikan keadaan aman (3A) & basmalah", d:"Amankan <b>Diri, lingkungan, dan pasien</b>; pindahkan ke tempat datar & keras.", say:"Bismillahirrahmanirrahim, perkenalkan saya dr. … akan membantu korban. Saya amankan diri, lingkungan, dan pasien di tempat datar dan keras."},
+      {t:"Cek kesadaran (AVPU)", d:"<b>A</b>lert · <b>V</b>erbal (“Pak, bisa dengar suara saya?”) · <b>P</b>ain (rangsang nyeri: tekan kuku/glabella) · <b>U</b>nresponsive.", say:"Pasien tidak memberikan respon."},
+      {t:"Minta pertolongan: ambulans & AED", say:"Permisi, Bapak berbaju merah tolong telepon ambulans dan bawakan AED!"},
+      {t:"Penilaian denyut nadi a. carotis communis", d:"Raba 2–3 cm lateral trakea, <b>maksimal 10 detik</b>.", say:"Nadi tidak teraba, maka saya akan melakukan kompresi jantung."},
+    ]},
+    { name:"Resusitasi (C-A-B)", items:[
+      {t:"Kompresi dada (Circulation)", d:"Titik di <b>center of chest</b>, <b>30x</b>, kecepatan 100–120x/menit, kedalaman ±5 cm, recoil sempurna.", say:"Saya kompresi dada 30 kali — satu, dua, tiga … (dihitung lantang)."},
+      {t:"Buka jalan napas (Airway)", d:"<b>Head tilt–chin lift</b> (bila tidak ada curiga cedera servikal). Bersihkan sumbatan dari mulut (finger swept / kassa steril)."},
+      {t:"Bantuan napas (Breathing) 2x", d:"Mouth-to-mouth atau ambu bag sebanyak 2x. Pastikan dada mengembang & tidak ada kebocoran."},
+      {t:"RJP 5 siklus lengkap (30:2)", d:"30 kompresi : 2 napas = 1 siklus. Lakukan 5 siklus (total ±120 kompresi : 8 napas), recoil sempurna, kedalaman 5 cm."},
+    ]},
+    { name:"Evaluasi & Penanganan Lanjutan", items:[
+      {t:"Evaluasi nadi a. carotis", d:"Setelah 5 siklus, cek ulang apakah nadi carotis communis teraba."},
+      {t:"Cek airway & breathing (Look-Listen-Feel)", d:"<b>Lihat</b> pergerakan dada · <b>Dengar</b> suara napas · <b>Rasakan</b> hembusan napas."},
+      {t:"Bantuan napas rescue", d:"Bila nadi sudah kembali namun napas belum: beri bantuan napas <b>8–10x/menit selama 1 menit</b>, lalu evaluasi ulang."},
+      {t:"Recovery position (miring mantap)", say:"Alhamdulillah nadi dan napas membaik dan aman. Saya posisikan pasien miring mantap sambil menunggu bantuan datang."},
+    ]},
+  ],
+  refs:[
+    { title:"📝 Catatan Penting BLS", type:"list", items:[
+      "Profesionalisme: sikap, attitude, dan performa klinis (termasuk kelancaran) dinilai.",
+      "Awali dengan basmalah, akhiri dengan hamdalah.",
+      "Bersihkan mulut bekas breathing dengan alkohol swab setelah semua selesai.",
+      "Pada checklist ini TIDAK ADA critical point.",
+    ]},
+  ],
+},
+{
+  id:"iud", title:"Pemasangan IUD", icon:"🩺", accent:"#0ea5a4", dur:600,
+  sub:"Konseling · teknik aseptik · insersi IUD no-touch + edukasi pasca pemasangan",
+  sections:[
+    { name:"Pembukaan & Konseling", items:[
+      {t:"Salam & basmalah", say:"Assalamu'alaikum wr.wb, bismillahirrahmanirrahim, silakan duduk Bu."},
+      {t:"Perkenalan diri & identitas", say:"Perkenalkan saya dr. … Sebelumnya saya izin menanyakan identitas Ibu."},
+      {t:"Anamnesis", d:"Tanyakan: keluhan lain? riwayat penyakit? siklus haid lancar? haid terakhir kapan? sudah menikah? sudah pernah melahirkan?"},
+      {t:"Minta izin & jelaskan tujuan", say:"Saya akan melakukan pemasangan IUD; alat dimasukkan ke organ genitalia untuk mencegah kehamilan. Insyaallah aman namun ada sedikit rasa tidak nyaman. Bersedia? Bila bersedia, silakan ke bed dan lepas celana terlebih dahulu."},
+    ]},
+    { name:"Persiapan Aseptik", items:[
+      {t:"Persiapan alat", d:"<b>Non-steril</b>: povidon iodin, korentang. <b>Steril</b>: kom, bengkok, duk steril, kassa steril, IUD set. Tuang povidon iodin ke kom, ambil kassa steril, nyalakan lampu."},
+      {t:"Posisi litotomi", say:"Silakan berbaring di pinggir bed, lutut ditekuk, dan membuka kedua kaki (posisi litotomi), perineum di pinggir bed."},
+      {t:"Cuci tangan WHO", d:"Pastikan tidak ada jam tangan/aksesoris, lalu cuci tangan 6 langkah WHO."},
+      {t:"Pasang sarung tangan steril", d:"Keringkan tangan, pakai handscoon dengan teknik <b>skin to skin, glove to glove</b>.", say:"Bismillahirrahmanirrahim."},
+    ]},
+    { name:"Tindakan Pemasangan", items:[
+      {t:"Toilet vulva", d:"Bersihkan vulva <b>3x melingkar</b> dari sentral ke perifer dengan kassa berbeda, <b>anus terakhir</b> (pakai pinset). Kerjakan 1x, sisanya diucapkan."},
+      {t:"Pasang duk steril"},
+      {t:"Kateterisasi", d:"Simulasi kateterisasi sebelum tindakan (cukup diucapkan)."},
+      {t:"Pilih & pasang spekulum", d:"Oleskan gel; singkap labia mayor dengan tangan kiri; pegang spekulum tangan kanan; masuk horizontal lalu putar 90° jadi vertikal; buka & kunci skrup; tampilkan serviks."},
+      {t:"Bersihkan rongga vagina (desinfeksi)", d:"Kassa + povidon iodin, bersihkan 1x dari dalam memutar ke luar."},
+      {t:"Pasang tenakulum (fiksasi porsio)", d:"Porsio arah <b>jam 11</b> (simulasi, tidak dijepit sungguhan)."},
+      {t:"Sondase cavum uteri", d:"Masukkan sonde ke arah fundus untuk mengukur kedalaman uterus."},
+      {t:"Baca angka sonde", say:"Terlihat di angka 7, maka kedalaman sampai fundus uteri 7 cm (lalu keluarkan)."},
+      {t:"Atur inserter IUD sesuai sonde", d:"Geser leher biru pada inserter IUD ke angka sondase (mis. 7)."},
+      {t:"Masukkan IUD (teknik no-touch)", crit:true, d:"Pegang inserter tangan kanan; masukkan sampai fundus uteri; pasang IUD; lepaskan inserter & selongsong."},
+      {t:"Gunting benang IUD", d:"Sisakan benang ±2 cm dari ujung, rapikan ke forniks posterior (simulasi, tidak digunting sungguhan)."},
+      {t:"Lepas tenakulum", d:"Lepaskan tenakulum dan letakkan di bengkok."},
+      {t:"Usap porsio dengan desinfektan", d:"Usap porsio kembali dengan kassa steril (1x)."},
+    ]},
+    { name:"Penyelesaian & Edukasi", items:[
+      {t:"Lepas spekulum", d:"Longgarkan skrup, tutup sedikit (jangan penuh), putar ke samping, lalu cabut."},
+      {t:"Lepas duk steril", d:"Letakkan di bengkok/baskom dan matikan lampu."},
+      {t:"Lepas sarung tangan", d:"Teknik glove to glove, skin to skin; buang ke tempat sampah. Persilakan pasien memakai celana kembali."},
+      {t:"Cuci tangan WHO"},
+      {t:"Hamdalah, salam & edukasi", say:"Alhamdulillahirabbil'alamin, pemasangan IUD selesai. Bila ada nyeri/tidak nyaman (terutama saat berhubungan) bisa kembali. Setelah pemasangan haid mungkin lebih banyak dari biasanya. Kontrol kembali 6–12 bulan. Ada yang ingin ditanyakan? Terima kasih, wassalamu'alaikum wr.wb."},
+    ]},
+  ],
+  refs:[
+    { title:"💡 Edukasi Pasca Pemasangan IUD", type:"list", items:[
+      "Bila timbul nyeri / rasa tidak nyaman (terutama saat berhubungan) segera kembali kontrol.",
+      "Haid bisa terasa lebih banyak dari biasanya pada awal pemasangan.",
+      "Kontrol rutin kembali setelah 6–12 bulan.",
+      "Teknik kunci: aseptik ketat, no-touch saat insersi, dan komunikasi yang menenangkan pasien.",
+    ]},
+  ],
+},
+];
+
+/* ================= OSCE Trainer logic ================= */
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const STATIONS = window.STATIONS;
+const PASS = 0.70; // ambang lulus contoh (70%)
+const LS = "osce_state_v3";
+
+let state = load();
+function load(){
+  try{ return JSON.parse(localStorage.getItem(LS)) || {} }catch(e){ return {} }
+}
+function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+function st(id){
+  state.st = state.st || {};
+  if(!state.st[id]) state.st[id] = {scores:{}, checks:{}, notes:{}, dur:null};
+  return state.st[id];
+}
+state.mode = state.mode || "study";
+state.theme = state.theme || "light";
+
+let current = null;     // current station object
+let forceOpen = false;  // expand all details
+
+/* ---------- theme + mode ---------- */
+function applyTheme(){ document.documentElement.dataset.theme = state.theme; $("#themeBtn").textContent = state.theme==="dark"?"☀️":"🌙"; }
+$("#themeBtn").onclick = ()=>{ state.theme = state.theme==="dark"?"light":"dark"; applyTheme(); save(); };
+applyTheme();
+
+$$("#modeSwitch button").forEach(b=>b.onclick=()=>{
+  state.mode = b.dataset.mode; save();
+  $$("#modeSwitch button").forEach(x=>x.classList.toggle("active", x===b));
+  if(current) renderStation();
+});
+$$("#modeSwitch button").forEach(x=>x.classList.toggle("active", x.dataset.mode===state.mode));
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1900); }
+
+/* ---------- home ---------- */
+function totalItems(s){ return s.sections.reduce((a,sec)=>a+sec.items.length,0); }
+function renderHome(){
+  const g = $("#stationGrid"); g.innerHTML="";
+  STATIONS.forEach(s=>{
+    const d = st(s.id);
+    const tot = totalItems(s);
+    const scored = Object.keys(d.scores).length;
+    const checked = Object.values(d.checks).filter(Boolean).length;
+    const done = state.mode==="exam"?scored:checked;
+    const best = d.best!=null ? `<div class="best" style="color:${d.best>=PASS*100?'var(--green)':'var(--amber)'}">🏆 Skor terbaik: ${d.best}%</div>`:"";
+    const card = document.createElement("div");
+    card.className="station-card"; card.style.setProperty("--accent",s.accent);
+    card.innerHTML = `<div class="bar"></div><div class="ic">${s.icon}</div>
+      <h3>${s.title}</h3><div class="sub">${s.sub}</div>
+      <div class="meta"><span><b>${tot}</b> langkah</span><span><b>${Math.round(s.dur/60)}</b> menit</span><span><b>${done}</b> selesai</span></div>${best}`;
+    card.onclick = ()=>openStation(s.id);
+    g.appendChild(card);
+  });
+}
+
+/* ---------- open / render station ---------- */
+function openStation(id){
+  current = STATIONS.find(s=>s.id===id);
+  forceOpen = false;
+  $("#home").style.display="none";
+  $("#stationView").classList.add("active");
+  $("#dock").classList.add("show");
+  document.documentElement.style.setProperty("--accent", current.accent);
+  $("#stationView").style.setProperty("--accent", current.accent);
+  $("#svIcon").textContent=current.icon;
+  $("#svIcon").style.background=`color-mix(in srgb, ${current.accent} 15%, transparent)`;
+  $("#svTitle").textContent=current.title;
+  $("#svSub").textContent=current.sub;
+  $("#crumbTitle").textContent=current.title;
+  $("#searchInput").value="";
+  resetTimer(false);
+  renderStation();
+  window.scrollTo(0,0);
+}
+function key(si,ii){ return current.id+"_"+si+"_"+ii; }
+
+function renderStation(){
+  const exam = state.mode==="exam";
+  $("#checkAllBtn").style.display = exam?"none":"inline-flex";
+  $("#expandBtn").style.display = exam?"inline-flex":"none";
+  const wrap = $("#sections"); wrap.innerHTML="";
+  const d = st(current.id);
+  const q = ($("#searchInput").value||"").toLowerCase().trim();
+  current.sections.forEach((sec,si)=>{
+    const items = sec.items.map((it,ii)=>({it,ii})).filter(({it})=> !q || it.t.toLowerCase().includes(q) || (it.d||"").toLowerCase().includes(q) || (it.say||"").toLowerCase().includes(q));
+    if(!items.length) return;
+    const secEl = document.createElement("div"); secEl.className="section";
+    secEl.innerHTML = `<div class="section-h">${sec.name}<span class="ln"></span><span class="cnt">${sec.items.length}</span></div>`;
+    items.forEach(({it,ii})=>{
+      secEl.appendChild(renderItem(it,si,ii,d,exam));
+    });
+    wrap.appendChild(secEl);
+  });
+  if(!wrap.children.length) wrap.innerHTML = `<div class="empty">Tidak ada langkah yang cocok dengan pencarian “${q}”.</div>`;
+  renderRefs();
+  updateDock();
+}
+
+function renderItem(it,si,ii,d,exam){
+  const k = key(si,ii);
+  const el = document.createElement("div"); el.className="item";
+  const scored = d.scores[k]!=null;
+  const checked = !!d.checks[k];
+  if((exam&&scored)||(!exam&&checked)) el.classList.add("done");
+  // detail html
+  let det="";
+  if(it.say) det += `<div class="say-box">${it.say}</div>`;
+  if(it.d) det += `<div>${it.d}</div>`;
+  if(it.i) det += `<div class="interp"><b>Interpretasi:</b> ${it.i}</div>`;
+  if(it.n) det += `<div class="normal"><b>Normal:</b> ${it.n}</div>`;
+  if(it.ab) det += `<div class="abn"><b>Abnormal:</b> ${it.ab}</div>`;
+  const showDet = !exam || forceOpen;
+  const tags = `${it.crit?'<span class="tag crit">Critical</span>':''}${it.say?'<span class="tag say">Ucapan</span>':''}`;
+  // control on the right
+  let ctrl;
+  if(exam){
+    ctrl = `<div class="score-row">${[0,1,2,3].map(v=>`<button class="sbtn ${d.scores[k]===v?'sel':''}" data-v="${v}" data-k="${k}">${v}</button>`).join("")}</div>`;
+  } else {
+    ctrl = `<button class="chk ${checked?'on':''}" data-ck="${k}">✓</button>`;
+  }
+  const note = d.notes[k]||"";
+  el.innerHTML = `<div class="item-row">
+      <div class="num">${ii+1}</div>
+      <div class="item-main"><div class="item-title">${it.t} ${tags}</div>
+        ${det?`<div class="detail ${showDet?'':'hidden'}" data-det="${k}">${det}</div>`:''}
+      </div>${ctrl}
+    </div>
+    <div class="item-foot">
+      ${(det&&exam&&!forceOpen)?`<button class="peek" data-peek="${k}">👁️ Lihat panduan</button>`:''}
+      <button class="notebtn" data-note="${k}">✏️ Catatan${note?' · ada':''}</button>
+      <textarea class="note-area ${note?'open':''}" data-na="${k}" placeholder="Catatan pribadi untuk langkah ini...">${note}</textarea>
+    </div>`;
+  // events
+  if(exam){
+    $$(".sbtn",el).forEach(b=>b.onclick=()=>{
+      const kk=b.dataset.k, v=+b.dataset.v;
+      if(d.scores[kk]===v){ delete d.scores[kk]; } else { d.scores[kk]=v; }
+      save(); renderStation();
+    });
+  } else {
+    $(".chk",el).onclick=(e)=>{ const kk=e.target.dataset.ck; d.checks[kk]=!d.checks[kk]; save(); renderStation(); };
+  }
+  const pk=$("[data-peek]",el); if(pk) pk.onclick=()=>{ $(`[data-det="${pk.dataset.peek}"]`,el).classList.toggle("hidden"); };
+  const nb=$("[data-note]",el); nb.onclick=()=>{ const ta=$(`[data-na="${nb.dataset.note}"]`,el); ta.classList.toggle("open"); if(ta.classList.contains("open")) ta.focus(); };
+  const ta=$("[data-na]",el); ta.oninput=()=>{ d.notes[ta.dataset.na]=ta.value; save(); };
+  return el;
+}
+
+/* ---------- references ---------- */
+function renderRefs(){
+  const r=$("#refs"); r.innerHTML="";
+  (current.refs||[]).forEach(ref=>{
+    const det=document.createElement("details"); det.className="ref-card";
+    let body="";
+    if(ref.type==="dd"){
+      body=`<div class="dd-grid">${ref.items.map(d=>`<div class="dd"><h4>${d.h}</h4><ul>${d.l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>`;
+    } else {
+      body=`<ul style="margin-left:18px">${ref.items.map(x=>`<li style="margin:5px 0">${x}</li>`).join("")}</ul>`;
+    }
+    det.innerHTML=`<summary>${ref.title}</summary><div class="ref-body">${body}</div>`;
+    r.appendChild(det);
+  });
+}
+
+/* ---------- dock / progress / score ---------- */
+function stats(){
+  const d=st(current.id); const tot=totalItems(current); const exam=state.mode==="exam";
+  let done, scoreSum=0;
+  if(exam){ const ks=Object.keys(d.scores); done=ks.length; ks.forEach(k=>scoreSum+=d.scores[k]); }
+  else { done=Object.values(d.checks).filter(Boolean).length; }
+  return {tot,done,scoreSum,max:tot*3,exam};
+}
+function updateDock(){
+  if(!current) return;
+  const {tot,done,scoreSum,max,exam}=stats();
+  const pPct=tot?Math.round(done/tot*100):0;
+  $("#progFill").style.width=pPct+"%";
+  $("#progLabel").textContent=`${done} / ${tot} langkah`;
+  $("#progPct").textContent=pPct+"%";
+  const v=$("#verdict");
+  if(exam){
+    const sPct=max?Math.round(scoreSum/max*100):0;
+    $("#scoreVal").textContent=`${scoreSum} / ${max}`;
+    $("#scorePct").textContent=sPct+"%";
+    v.style.display="inline-block";
+    v.className="verdict "+(sPct>=PASS*100?"pass":"fail");
+    v.textContent=sPct>=PASS*100?"Lulus":"Belum lulus";
+  } else {
+    $("#scoreVal").textContent=`${done} / ${tot}`;
+    $("#scorePct").textContent=pPct+"%";
+    v.style.display="none";
+  }
+}
+
+/* ---------- timer ---------- */
+let timer=null, remain=0, running=false;
+function curDur(){ const d=st(current.id); return d.dur || current.dur; }
+function fmt(s){ const m=Math.floor(s/60), ss=s%60; return String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
+function paintTime(){
+  const el=$("#timeDisplay"); el.textContent=fmt(remain);
+  el.classList.toggle("warn", remain<=60 && remain>10);
+  el.classList.toggle("crit", remain<=10);
+}
+function resetTimer(start){ stopTimer(); remain=curDur(); paintTime(); $("#timerToggle").textContent="▶"; if(start) startTimer(); }
+function startTimer(){
+  if(running||!current) return; running=true; $("#timerToggle").textContent="❚❚";
+  timer=setInterval(()=>{ remain--; if(remain<=0){ remain=0; paintTime(); stopTimer(); toast("⏰ Waktu habis!"); return; } paintTime(); },1000);
+}
+function stopTimer(){ running=false; clearInterval(timer); timer=null; $("#timerToggle").textContent="▶"; }
+$("#timerToggle").onclick=()=>{ running?stopTimer():startTimer(); };
+$("#timerReset").onclick=()=>{ $("#durMin").value=Math.round(curDur()/60); $("#timerModalBg").classList.add("show"); };
+$("#timerCancel").onclick=()=>$("#timerModalBg").classList.remove("show");
+$("#timerSave").onclick=()=>{ const m=Math.max(1,Math.min(60,+$("#durMin").value||7)); st(current.id).dur=m*60; save(); $("#timerModalBg").classList.remove("show"); resetTimer(true); };
+
+/* ---------- toolbar ---------- */
+$("#searchInput").oninput=()=>renderStation();
+$("#expandBtn").onclick=()=>{ forceOpen=!forceOpen; $("#expandBtn").textContent=forceOpen?"↓ Tutup detail":"↕️ Buka semua detail"; renderStation(); };
+$("#checkAllBtn").onclick=()=>{ const d=st(current.id); let all=true; current.sections.forEach((sec,si)=>sec.items.forEach((_,ii)=>{ if(!d.checks[key(si,ii)]) all=false; })); current.sections.forEach((sec,si)=>sec.items.forEach((_,ii)=>{ d.checks[key(si,ii)]=!all; })); save(); renderStation(); };
+$("#resetBtn").onclick=()=>{ if(confirm("Reset semua skor, centang, dan catatan untuk stasiun ini?")){ state.st[current.id]={scores:{},checks:{},notes:{},dur:st(current.id).dur}; save(); resetTimer(false); renderStation(); toast("Stasiun direset"); } };
+$("#printBtn").onclick=()=>window.print();
+$("#backBtn").onclick=()=>{ stopTimer(); current=null; $("#stationView").classList.remove("active"); $("#dock").classList.remove("show"); $("#home").style.display=""; renderHome(); };
+
+/* ---------- finish / result ---------- */
+$("#finishBtn").onclick=()=>{
+  stopTimer();
+  const {tot,done,scoreSum,max,exam}=stats();
+  let html;
+  if(exam){
+    const sPct=max?Math.round(scoreSum/max*100):0; const pass=sPct>=PASS*100;
+    const d=st(current.id); d.best=Math.max(d.best||0,sPct); save();
+    // per-section breakdown
+    let rows="";
+    current.sections.forEach((sec,si)=>{ let s=0,m=sec.items.length*3; sec.items.forEach((_,ii)=>{ const v=d.scores[key(si,ii)]; if(v!=null)s+=v; }); rows+=`<div class="sum-row"><span>${sec.name}</span><b>${s}/${m} · ${Math.round(s/m*100)}%</b></div>`; });
+    html=`<h3>${pass?"🎉 Mantap!":"💪 Terus berlatih!"}</h3>
+      <p style="color:var(--muted);font-size:.9rem">${current.title} · Mode Latihan</p>
+      <div style="text-align:center;margin:18px 0"><div style="font-size:3rem;font-weight:850;color:${pass?'var(--green)':'var(--amber)'}">${sPct}%</div>
+      <span class="verdict ${pass?'pass':'fail'}">${pass?'Lulus (≥ 70%)':'Belum lulus (< 70%)'}</span></div>
+      <div class="sum-row"><span>Total skor</span><b>${scoreSum} / ${max}</b></div>
+      <div class="sum-row"><span>Langkah dinilai</span><b>${done} / ${tot}</b></div>
+      <div class="sum-row"><span>Sisa waktu</span><b>${fmt(remain)}</b></div>
+      ${rows}`;
+  } else {
+    const pPct=tot?Math.round(done/tot*100):0;
+    html=`<h3>✅ Ringkasan Belajar</h3><p style="color:var(--muted);font-size:.9rem">${current.title} · Mode Belajar</p>
+      <div style="text-align:center;margin:18px 0"><div style="font-size:3rem;font-weight:850;color:var(--brand)">${pPct}%</div></div>
+      <div class="sum-row"><span>Langkah dikuasai</span><b>${done} / ${tot}</b></div>
+      <div class="sum-row"><span>Tips</span><b>Coba Mode Latihan + timer 🎯</b></div>`;
+  }
+  $("#resultModal").innerHTML=html+`<div class="modal-actions"><button class="btn ghost" id="rClose">Tutup</button><button class="btn primary" id="rPrint">🖨️ Cetak</button></div>`;
+  $("#resultModalBg").classList.add("show");
+  $("#rClose").onclick=()=>$("#resultModalBg").classList.remove("show");
+  $("#rPrint").onclick=()=>window.print();
+  renderHome();
+};
+$("#resultModalBg").onclick=(e)=>{ if(e.target.id==="resultModalBg") e.currentTarget.classList.remove("show"); };
+$("#timerModalBg").onclick=(e)=>{ if(e.target.id==="timerModalBg") e.currentTarget.classList.remove("show"); };
+
+/* ---------- init ---------- */
+renderHome();
+
+</script>
+</body>
+</html>
